@@ -65,7 +65,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
         return Theme(
           data: theme.copyWith(
             colorScheme: theme.colorScheme.copyWith(
-              primary: const Color(0xFF7C3AED),
+              primary: _StudyFormColors.coral,
             ),
           ),
           child: child!,
@@ -132,18 +132,15 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
     final keyboardInset = MediaQuery.of(context).viewInsets.bottom;
     final pageBackground = isDark
         ? const Color(0xFF0F172A)
-        : const Color(0xFFF5F3FF);
+        : _StudyFormColors.paper;
     final cardColor = isDark ? const Color(0xFF111827) : Colors.white;
-    final fieldSurface = isDark
-        ? const Color(0xFF1E293B)
-        : const Color(0xFFF8FAFC);
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE5E7EB);
-    final mutedText = isDark
-        ? const Color(0xFF94A3B8)
-        : const Color(0xFF6B7280);
+    final fieldSurface = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final borderColor = isDark ? const Color(0xFF334155) : _StudyFormColors.ink;
+    final mutedText = isDark ? const Color(0xFF94A3B8) : _StudyFormColors.muted;
     final primaryText = theme.colorScheme.onSurface;
+    final inputTextColor = isDark
+        ? const Color(0xFFF8FAFC)
+        : _StudyFormColors.ink;
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
@@ -154,7 +151,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
         foregroundColor: primaryText,
         title: Text(
           isEditMode ? 'Edit Task' : 'Add New Task',
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(fontWeight: FontWeight.w900),
         ),
       ),
       body: SafeArea(
@@ -164,42 +161,46 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
           padding: EdgeInsets.only(bottom: keyboardInset),
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+            padding: const EdgeInsets.fromLTRB(18, 6, 18, 20),
             child: Column(
               children: [
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF5B21B6), Color(0xFF7C3AED)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(24),
+                    color: _StudyFormColors.ink,
+                    borderRadius: BorderRadius.circular(12),
                     boxShadow: const [
                       BoxShadow(
-                        color: Color(0x22000000),
-                        blurRadius: 16,
-                        offset: Offset(0, 8),
+                        color: _StudyFormColors.coral,
+                        blurRadius: 0,
+                        offset: Offset(0, 4),
                       ),
                     ],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.edit_note_rounded,
-                        color: Colors.white,
-                        size: 34,
+                      Container(
+                        width: 42,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: _StudyFormColors.yellow,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(
+                          Icons.edit_note_rounded,
+                          color: _StudyFormColors.ink,
+                          size: 25,
+                        ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       Text(
-                        isEditMode ? 'Update Your Task' : 'Create a Study Task',
+                        isEditMode ? 'Update study task' : 'Create study task',
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 21,
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -208,24 +209,26 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                             ? 'Modify your task details and save changes.'
                             : 'Add your subject, deadline, and priority to stay organized.',
                         style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 14,
+                          color: Color(0xFFDADADA),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 14),
                 Container(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: cardColor,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: borderColor, width: 1.4),
                     boxShadow: const [
                       BoxShadow(
-                        color: Color(0x12000000),
-                        blurRadius: 14,
-                        offset: Offset(0, 6),
+                        color: _StudyFormColors.ink,
+                        blurRadius: 0,
+                        offset: Offset(0, 3),
                       ),
                     ],
                   ),
@@ -236,6 +239,11 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                         TextFormField(
                           controller: titleController,
                           textInputAction: TextInputAction.next,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: inputTextColor,
+                          ),
                           decoration: _inputDecoration(
                             label: 'Task Title',
                             hint: 'Example: Study Database Chapter 4',
@@ -248,10 +256,15 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                             return null;
                           },
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
                         TextFormField(
                           controller: subjectController,
                           textInputAction: TextInputAction.next,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: inputTextColor,
+                          ),
                           decoration: _inputDecoration(
                             label: 'Subject',
                             hint: 'Example: Database Systems',
@@ -264,18 +277,24 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                             return null;
                           },
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
                         TextFormField(
                           controller: descriptionController,
-                          maxLines: 4,
+                          minLines: 2,
+                          maxLines: 3,
                           textInputAction: TextInputAction.done,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: inputTextColor,
+                          ),
                           decoration: _inputDecoration(
                             label: 'Description',
                             hint: 'Optional notes about what to study',
                             icon: Icons.notes_rounded,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
                         Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
@@ -283,11 +302,11 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                             style: TextStyle(
                               color: mutedText,
                               fontWeight: FontWeight.w700,
-                              fontSize: 14,
+                              fontSize: 13,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
                         Row(
                           children: ['High', 'Medium', 'Low'].map((item) {
                             final selected = priority == item;
@@ -306,15 +325,17 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
-                                      vertical: 14,
+                                      vertical: 11,
                                     ),
                                     decoration: BoxDecoration(
                                       color: selected
-                                          ? color.withValues(alpha: 0.15)
+                                          ? color.withValues(alpha: 0.18)
                                           : fieldSurface,
-                                      borderRadius: BorderRadius.circular(16),
+                                      borderRadius: BorderRadius.circular(10),
                                       border: Border.all(
-                                        color: selected ? color : borderColor,
+                                        color: selected
+                                            ? borderColor
+                                            : borderColor,
                                         width: 1.4,
                                       ),
                                     ),
@@ -323,7 +344,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                                         item,
                                         style: TextStyle(
                                           color: selected ? color : mutedText,
-                                          fontWeight: FontWeight.bold,
+                                          fontWeight: FontWeight.w900,
                                         ),
                                       ),
                                     ),
@@ -333,16 +354,14 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                             );
                           }).toList(),
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 14),
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: priorityColor.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: priorityColor.withValues(alpha: 0.25),
-                            ),
+                            color: fieldSurface,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: borderColor, width: 1.4),
                           ),
                           child: Row(
                             children: [
@@ -363,10 +382,12 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                               ElevatedButton(
                                 onPressed: _pickDeadline,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF7C3AED),
+                                  backgroundColor: isDark
+                                      ? const Color(0xFF334155)
+                                      : _StudyFormColors.ink,
                                   foregroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
                                 ),
                                 child: const Text('Pick Date'),
@@ -374,10 +395,10 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 18),
                         SizedBox(
                           width: double.infinity,
-                          height: 54,
+                          height: 52,
                           child: ElevatedButton.icon(
                             onPressed: _saveTask,
                             icon: Icon(
@@ -390,18 +411,18 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                               isEditMode ? 'Update Task' : 'Save Task',
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
-                                fontSize: 16,
+                                fontSize: 15,
                                 color: Colors.white,
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF7C3AED),
+                              backgroundColor: _StudyFormColors.coral,
                               foregroundColor: Colors.white,
-                              disabledBackgroundColor: const Color(0xFF7C3AED),
+                              disabledBackgroundColor: _StudyFormColors.coral,
                               disabledForegroundColor: Colors.white,
                               elevation: 0,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(18),
+                                borderRadius: BorderRadius.circular(10),
                               ),
                             ),
                           ),
@@ -426,32 +447,62 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   }) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final fieldSurface = isDark
-        ? const Color(0xFF1E293B)
-        : const Color(0xFFF8FAFC);
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE5E7EB);
+    final fieldSurface = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final borderColor = isDark ? const Color(0xFF334155) : _StudyFormColors.ink;
+    final iconColor = isDark ? const Color(0xFFE2E8F0) : _StudyFormColors.ink;
+    final mutedColor = isDark
+        ? const Color(0xFF94A3B8)
+        : _StudyFormColors.muted;
 
     return InputDecoration(
       labelText: label,
       hintText: hint,
-      prefixIcon: Icon(icon),
+      labelStyle: TextStyle(
+        color: mutedColor,
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+      ),
+      hintStyle: TextStyle(
+        color: mutedColor,
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+      ),
+      prefixIcon: Icon(icon, color: iconColor),
       filled: true,
       fillColor: fieldSurface,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      errorStyle: const TextStyle(
+        color: _StudyFormColors.coral,
+        fontWeight: FontWeight.w700,
+      ),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide.none,
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: borderColor, width: 1.4),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide(color: borderColor),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: borderColor, width: 1.4),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: Color(0xFF7C3AED), width: 1.6),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: _StudyFormColors.coral, width: 1.8),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: _StudyFormColors.coral, width: 1.4),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: _StudyFormColors.coral, width: 1.8),
       ),
     );
   }
+}
+
+class _StudyFormColors {
+  static const paper = Color(0xFFF8F8F8);
+  static const ink = Color(0xFF050505);
+  static const muted = Color(0xFF777777);
+  static const coral = Color(0xFFFF654F);
+  static const yellow = Color(0xFFFFC34B);
 }

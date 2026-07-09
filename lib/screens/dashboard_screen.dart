@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import '../models/task_model.dart';
 import '../models/app_notification_model.dart';
@@ -32,6 +34,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final AuthService authService = AuthService.instance;
   final FirestoreService firestoreService = FirestoreService();
   final Set<String> _overdueNotifiedTaskKeys = {};
+  final Set<String> _pendingNotificationKeys = {};
+  final Map<String, DateTime> _recentNotificationTimes = {};
 
   @override
   void initState() {
@@ -48,20 +52,53 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final user = authService.getCurrentUser();
     if (user == null) return;
 
+    final notificationKey = '${user.uid}|$title|$message';
+    final now = DateTime.now();
+    final recentTime = _recentNotificationTimes[notificationKey];
+
+    if (_pendingNotificationKeys.contains(notificationKey)) return;
+    if (recentTime != null && now.difference(recentTime).inSeconds < 3) {
+      return;
+    }
+
+    _pendingNotificationKeys.add(notificationKey);
+    _recentNotificationTimes[notificationKey] = now;
+    _pruneRecentNotificationTimes(now);
+
     try {
       final notification = AppNotificationModel(
         id: '',
         userId: user.uid,
         title: title,
         message: message,
-        time: DateTime.now(),
+        time: now,
         isRead: false,
       );
 
-      await firestoreService.addNotification(notification);
+      if (title == 'Task Overdue') {
+        await firestoreService.addNotificationIfAbsent(
+          documentId: _notificationDocumentId(notificationKey),
+          notification: notification,
+        );
+      } else {
+        await firestoreService.addNotification(notification);
+      }
     } catch (e) {
+      _recentNotificationTimes.remove(notificationKey);
       debugPrint('Notification save error: $e');
+    } finally {
+      _pendingNotificationKeys.remove(notificationKey);
     }
+  }
+
+  void _pruneRecentNotificationTimes(DateTime now) {
+    _recentNotificationTimes.removeWhere((_, time) {
+      return now.difference(time).inSeconds >= 3;
+    });
+  }
+
+  String _notificationDocumentId(String key) {
+    return base64Url.encode(utf8.encode(key)).replaceAll('=', '');
   }
 
   Future<void> addTask(TaskModel task) async {
@@ -170,51 +207,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return '${task.userId}|${task.title}|${task.deadline.toIso8601String()}';
   }
 
-  bool _isToday(DateTime date) {
-    final now = DateTime.now();
-    return date.year == now.year &&
-        date.month == now.month &&
-        date.day == now.day;
-  }
-
-  Widget _miniStat(String label, String value) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 220),
-      transitionBuilder: (child, animation) {
-        return FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.15),
-              end: Offset.zero,
-            ).animate(animation),
-            child: child,
-          ),
-        );
-      },
-      child: Text(
-        '$label: $value',
-        key: ValueKey('$label-$value'),
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final shellGradient = isDark
-        ? const [Color(0xFF0F172A), Color(0xFF111827)]
-        : const [Color(0xFFF5F3FF), Color(0xFFEEF2FF)];
-    final shellSurface = isDark
-        ? const Color(0xFF111827)
-        : const Color(0xFFF8FAFC);
+    const paper = Color(0xFFF8F8F8);
+    const ink = Color(0xFF050505);
+    const coral = Color(0xFFFF654F);
+    const yellow = Color(0xFFEAB84B);
+    final shellSurface = isDark ? const Color(0xFF111827) : paper;
     final navSurface = isDark ? const Color(0xFF111827) : Colors.white;
     final mutedText = isDark ? const Color(0xFF94A3B8) : Colors.black54;
 
@@ -234,13 +235,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         }
 
         final titles = ['My Tasks', 'Focus Timer', 'Analytics', 'Profile'];
-
-        final icons = [
-          Icons.check_circle_outline,
-          Icons.timer_outlined,
-          Icons.bar_chart_outlined,
-          Icons.person_outline_rounded,
-        ];
 
         return StreamBuilder<List<TaskModel>>(
           stream: firestoreService.getTasks(currentUser.uid),
@@ -263,10 +257,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 .where((task) => task.isCompleted)
                 .length;
             final pendingTasks = tasks.length - completedTasks;
-            final overdueTasks = tasks.where((task) => _isOverdue(task)).length;
-            final todayTasks = tasks
-                .where((task) => _isToday(task.deadline))
-                .length;
 
             return StreamBuilder<List<StudySessionModel>>(
               stream: firestoreService.getStudySessions(currentUser.uid),
@@ -336,243 +326,150 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         .length;
 
                     return Scaffold(
-                      backgroundColor: theme.scaffoldBackgroundColor,
-                      appBar: AppBar(
-                        elevation: 0,
-                        backgroundColor: Colors.transparent,
-                        foregroundColor: colorScheme.onSurface,
-                        title: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 260),
-                          transitionBuilder: (child, animation) {
-                            return FadeTransition(
-                              opacity: animation,
-                              child: SlideTransition(
-                                position: Tween<Offset>(
-                                  begin: const Offset(0.05, 0),
-                                  end: Offset.zero,
-                                ).animate(animation),
-                                child: child,
-                              ),
-                            );
-                          },
-                          child: Row(
-                            key: ValueKey(selectedIndex),
-                            children: [
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 220),
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? const Color(0xFF1E293B)
-                                      : Colors.white.withAlpha(230),
-                                  borderRadius: BorderRadius.circular(16),
+                      backgroundColor: shellSurface,
+                      body: Container(
+                        color: shellSurface,
+                        child: Column(
+                          children: [
+                            SafeArea(
+                              bottom: false,
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  22,
+                                  12,
+                                  22,
+                                  10,
                                 ),
-                                child: Icon(
-                                  icons[selectedIndex],
-                                  color: colorScheme.primary,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                child: Row(
                                   children: [
-                                    Text(
-                                      titles[selectedIndex],
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 20,
+                                    Container(
+                                      width: 44,
+                                      height: 44,
+                                      decoration: BoxDecoration(
+                                        color: ink,
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(
+                                          color: ink,
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                      child: Stack(
+                                        alignment: Alignment.center,
+                                        children: [
+                                          Transform.translate(
+                                            offset: const Offset(-4, -3),
+                                            child: const Icon(
+                                              Icons.bookmark_rounded,
+                                              color: yellow,
+                                              size: 24,
+                                            ),
+                                          ),
+                                          Transform.translate(
+                                            offset: const Offset(5, 5),
+                                            child: const Icon(
+                                              Icons.edit_rounded,
+                                              color: Colors.white,
+                                              size: 20,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                    Text(
-                                      currentUser.email ?? '',
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: mutedText,
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: AnimatedSwitcher(
+                                        duration: const Duration(
+                                          milliseconds: 220,
+                                        ),
+                                        child: Column(
+                                          key: ValueKey(selectedIndex),
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              titles[selectedIndex],
+                                              style: TextStyle(
+                                                color: isDark
+                                                    ? Colors.white
+                                                    : ink,
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                            ),
+                                            Text(
+                                              currentUser.email ?? 'Student',
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                color: mutedText,
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
+                                    ),
+                                    Stack(
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        _DribbbleIconButton(
+                                          icon:
+                                              Icons.notifications_none_rounded,
+                                          onTap: () {
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (_) => NotificationScreen(
+                                                  userId: currentUser.uid,
+                                                  notifications: notifications,
+                                                  onClearAll: () async {
+                                                    await firestoreService
+                                                        .clearAllNotifications(
+                                                          currentUser.uid,
+                                                        );
+                                                  },
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                        if (unreadCount > 0)
+                                          Positioned(
+                                            right: -3,
+                                            top: -3,
+                                            child: Container(
+                                              padding: const EdgeInsets.all(5),
+                                              constraints: const BoxConstraints(
+                                                minWidth: 18,
+                                                minHeight: 18,
+                                              ),
+                                              decoration: const BoxDecoration(
+                                                color: coral,
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: Text(
+                                                unreadCount > 99
+                                                    ? '99+'
+                                                    : unreadCount.toString(),
+                                                textAlign: TextAlign.center,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 9,
+                                                  fontWeight: FontWeight.w900,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                      ],
                                     ),
                                   ],
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                        actions: [
-                          Stack(
-                            children: [
-                              IconButton(
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => NotificationScreen(
-                                        userId: currentUser.uid,
-                                        notifications: notifications,
-                                        onClearAll: () async {
-                                          await firestoreService
-                                              .clearAllNotifications(
-                                                currentUser.uid,
-                                              );
-                                        },
-                                      ),
-                                    ),
-                                  );
-                                },
-                                icon: const Icon(
-                                  Icons.notifications_none_rounded,
-                                ),
-                              ),
-                              if (unreadCount > 0)
-                                Positioned(
-                                  right: 8,
-                                  top: 8,
-                                  child: IgnorePointer(
-                                    child: Container(
-                                      padding: const EdgeInsets.all(5),
-                                      constraints: const BoxConstraints(
-                                        minWidth: 18,
-                                        minHeight: 18,
-                                      ),
-                                      decoration: const BoxDecoration(
-                                        color: Colors.red,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Center(
-                                        child: Text(
-                                          unreadCount > 99
-                                              ? '99+'
-                                              : unreadCount.toString(),
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 9,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      body: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: shellGradient,
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                          ),
-                        ),
-                        child: Column(
-                          children: [
-                            if (selectedIndex != 3)
-                              TweenAnimationBuilder<double>(
-                                duration: const Duration(milliseconds: 380),
-                                tween: Tween<double>(begin: 0, end: 1),
-                                curve: Curves.easeOut,
-                                builder: (context, value, child) {
-                                  return Opacity(
-                                    opacity: value,
-                                    child: Transform.translate(
-                                      offset: Offset(0, 18 * (1 - value)),
-                                      child: child,
-                                    ),
-                                  );
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    16,
-                                    0,
-                                    16,
-                                    8,
-                                  ),
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 220),
-                                    width: double.infinity,
-                                    padding: const EdgeInsets.fromLTRB(
-                                      14,
-                                      10,
-                                      14,
-                                      10,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      gradient: const LinearGradient(
-                                        colors: [
-                                          Color(0xFF5B21B6),
-                                          Color(0xFF7C3AED),
-                                        ],
-                                      ),
-                                      borderRadius: BorderRadius.circular(20),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Color(0x22000000),
-                                          blurRadius: 18,
-                                          offset: Offset(0, 8),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          currentUser.email ?? 'Student',
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        const SizedBox(height: 6),
-                                        SingleChildScrollView(
-                                          scrollDirection: Axis.horizontal,
-                                          child: Row(
-                                            children: [
-                                              _miniStat(
-                                                'Total',
-                                                tasks.length.toString(),
-                                              ),
-                                              const SizedBox(width: 18),
-                                              _miniStat(
-                                                'Done',
-                                                completedTasks.toString(),
-                                              ),
-                                              const SizedBox(width: 18),
-                                              _miniStat(
-                                                'Pending',
-                                                pendingTasks.toString(),
-                                              ),
-                                              const SizedBox(width: 18),
-                                              _miniStat(
-                                                'Today',
-                                                todayTasks.toString(),
-                                              ),
-                                              const SizedBox(width: 18),
-                                              _miniStat(
-                                                'Overdue',
-                                                overdueTasks.toString(),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
+                            ),
                             Expanded(
                               child: Container(
                                 width: double.infinity,
-                                margin: const EdgeInsets.only(top: 2),
-                                decoration: BoxDecoration(
-                                  color: shellSurface,
-                                  borderRadius: BorderRadius.vertical(
-                                    top: Radius.circular(28),
-                                  ),
-                                ),
+                                color: shellSurface,
                                 child: IndexedStack(
                                   index: selectedIndex,
                                   children: pages,
@@ -587,15 +484,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           color: navSurface,
                           border: Border(
                             top: BorderSide(
-                              color: isDark
-                                  ? const Color(0xFF1F2937)
-                                  : const Color(0xFFE5E7EB),
+                              color: isDark ? Colors.white12 : ink,
                             ),
                           ),
                         ),
                         child: SafeArea(
                           top: false,
-                          minimum: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                          minimum: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                           child: TweenAnimationBuilder<double>(
                             duration: const Duration(milliseconds: 380),
                             tween: Tween<double>(begin: 0.96, end: 1),
@@ -616,32 +511,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               backgroundColor: navSurface,
                               elevation: 0,
                               type: BottomNavigationBarType.fixed,
-                              selectedItemColor: colorScheme.primary,
+                              selectedItemColor: coral,
                               unselectedItemColor: isDark
                                   ? const Color(0xFF94A3B8)
-                                  : Colors.grey,
+                                  : coral.withAlpha(150),
                               selectedLabelStyle: const TextStyle(
                                 fontWeight: FontWeight.bold,
                               ),
                               items: const [
                                 BottomNavigationBarItem(
-                                  icon: Icon(Icons.check_circle_outline),
-                                  activeIcon: Icon(Icons.check_circle),
+                                  icon: Icon(Icons.view_list_outlined),
+                                  activeIcon: Icon(Icons.view_list_rounded),
                                   label: 'Tasks',
                                 ),
                                 BottomNavigationBarItem(
-                                  icon: Icon(Icons.timer_outlined),
-                                  activeIcon: Icon(Icons.timer),
-                                  label: 'Timer',
+                                  icon: Icon(Icons.hourglass_bottom_outlined),
+                                  activeIcon: Icon(
+                                    Icons.hourglass_bottom_rounded,
+                                  ),
+                                  label: 'Focus',
                                 ),
                                 BottomNavigationBarItem(
-                                  icon: Icon(Icons.bar_chart_outlined),
-                                  activeIcon: Icon(Icons.bar_chart),
-                                  label: 'Analytics',
+                                  icon: Icon(Icons.insights_outlined),
+                                  activeIcon: Icon(Icons.insights_rounded),
+                                  label: 'Stats',
                                 ),
                                 BottomNavigationBarItem(
-                                  icon: Icon(Icons.person_outline_rounded),
-                                  activeIcon: Icon(Icons.person_rounded),
+                                  icon: Icon(Icons.account_circle_outlined),
+                                  activeIcon: Icon(
+                                    Icons.account_circle_rounded,
+                                  ),
                                   label: 'Profile',
                                 ),
                               ],
@@ -657,6 +556,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
           },
         );
       },
+    );
+  }
+}
+
+class _DribbbleIconButton extends StatelessWidget {
+  const _DribbbleIconButton({required this.icon, required this.onTap});
+
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Material(
+      color: isDark ? const Color(0xFF1F2937) : const Color(0xFFF1F1F1),
+      borderRadius: BorderRadius.circular(9),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(9),
+        child: SizedBox(
+          width: 40,
+          height: 40,
+          child: Icon(
+            icon,
+            size: 21,
+            color: isDark ? Colors.white : const Color(0xFF050505),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -725,10 +654,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    const ink = Color(0xFF050505);
+    const coral = Color(0xFFFF654F);
+    const yellow = Color(0xFFFFC34B);
+    const teal = Color(0xFF47B8AC);
+    const blue = Color(0xFF4B7FEE);
     final cardColor = isDark ? const Color(0xFF111827) : Colors.white;
-    final cardBorder = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE5E7EB);
+    final cardBorder = isDark ? const Color(0xFF334155) : ink;
     final mutedText = isDark ? const Color(0xFF94A3B8) : Colors.black54;
     final primaryText = theme.colorScheme.onSurface;
 
@@ -746,7 +678,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             foregroundColor: primaryText,
             title: const Text(
               'Notifications',
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: TextStyle(fontWeight: FontWeight.w900),
             ),
             actions: [
               TextButton(
@@ -754,21 +686,69 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 child: Text(
                   _isClearing ? 'Clearing...' : 'Clear All',
                   style: const TextStyle(
-                    color: Color(0xFF6D28D9),
-                    fontWeight: FontWeight.bold,
+                    color: coral,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
               ),
             ],
           ),
           body: notifications.isEmpty
-              ? Center(
-                  child: Text(
-                    'No notifications yet',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: mutedText,
-                      fontWeight: FontWeight.w600,
+              ? Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Center(
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: cardColor,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: cardBorder, width: 1.3),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: ink,
+                            blurRadius: 0,
+                            offset: Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 46,
+                            height: 46,
+                            decoration: BoxDecoration(
+                              color: yellow,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: ink, width: 1.1),
+                            ),
+                            child: const Icon(
+                              Icons.notifications_none_rounded,
+                              color: ink,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'No notifications yet',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: primaryText,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Task updates and timer alerts will appear here.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: mutedText,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 )
@@ -781,38 +761,44 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     final notification = notifications[index];
 
                     return Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: cardColor,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(12),
                         boxShadow: const [
                           BoxShadow(
-                            color: Color(0x14000000),
-                            blurRadius: 14,
-                            offset: Offset(0, 6),
+                            color: ink,
+                            blurRadius: 0,
+                            offset: Offset(0, 3),
                           ),
                         ],
                         border: Border.all(
-                          color: notification.isRead
-                              ? cardBorder
-                              : const Color(0xFFD8B4FE),
-                          width: 1.2,
+                          color: notification.isRead ? cardBorder : coral,
+                          width: notification.isRead ? 1.3 : 1.6,
                         ),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(10),
+                            width: 44,
+                            height: 44,
                             decoration: BoxDecoration(
-                              color: notification.isRead
-                                  ? (isDark
-                                        ? const Color(0xFF1E293B)
-                                        : const Color(0xFFF3F4F6))
-                                  : (isDark
-                                        ? const Color(0xFF312E81)
-                                        : const Color(0xFFF5F3FF)),
-                              borderRadius: BorderRadius.circular(14),
+                              color:
+                                  notification.title.toLowerCase().contains(
+                                    'focus',
+                                  )
+                                  ? teal.withValues(alpha: isDark ? 0.2 : 0.14)
+                                  : notification.title.toLowerCase().contains(
+                                      'overdue',
+                                    )
+                                  ? coral.withValues(alpha: isDark ? 0.2 : 0.14)
+                                  : blue.withValues(alpha: isDark ? 0.2 : 0.14),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: isDark ? const Color(0xFF334155) : ink,
+                                width: 1.1,
+                              ),
                             ),
                             child: Icon(
                               notification.title.toLowerCase().contains('focus')
@@ -822,7 +808,16 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                     )
                                   ? Icons.warning_amber_rounded
                                   : Icons.notifications_active_rounded,
-                              color: const Color(0xFF6D28D9),
+                              color:
+                                  notification.title.toLowerCase().contains(
+                                    'focus',
+                                  )
+                                  ? teal
+                                  : notification.title.toLowerCase().contains(
+                                      'overdue',
+                                    )
+                                  ? coral
+                                  : blue,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -834,7 +829,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                   notification.title,
                                   style: TextStyle(
                                     fontSize: 15,
-                                    fontWeight: FontWeight.bold,
+                                    fontWeight: FontWeight.w900,
                                     color: primaryText,
                                   ),
                                 ),
@@ -853,7 +848,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: mutedText,
-                                    fontWeight: FontWeight.w500,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ],
@@ -865,7 +860,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                               height: 10,
                               margin: const EdgeInsets.only(top: 6),
                               decoration: const BoxDecoration(
-                                color: Color(0xFFEF4444),
+                                color: coral,
                                 shape: BoxShape.circle,
                               ),
                             ),

@@ -2,15 +2,10 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class AppAuthUser {
-  const AppAuthUser({
-    required this.uid,
-    required this.email,
-    this.isSimulatorFallback = false,
-  });
+  const AppAuthUser({required this.uid, required this.email});
 
   final String uid;
   final String? email;
-  final bool isSimulatorFallback;
 }
 
 class AuthService {
@@ -29,8 +24,6 @@ class AuthService {
   AppAuthUser? getCurrentUser() {
     return _fromFirebaseUser(_auth.currentUser);
   }
-
-  bool isSimulatorFallbackUid(String userId) => false;
 
   Stream<AppAuthUser?> authStateChanges() async* {
     yield getCurrentUser();
@@ -94,9 +87,6 @@ class AuthService {
 
   AppAuthUser? _fromFirebaseUser(User? user) {
     if (user == null) return null;
-    return AppAuthUser(
-      uid: user.uid,
-      email: user.email,
-    );
+    return AppAuthUser(uid: user.uid, email: user.email);
   }
 }

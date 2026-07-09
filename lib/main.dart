@@ -17,10 +17,6 @@ Future<void> main() async {
   await AppPreferenceService.instance.initialize(preferences);
   await NotificationService.instance.initialize();
 
-  debugPrint(
-    'Auth currentUser at startup: ${AuthService.instance.getCurrentUser()?.uid}',
-  );
-
   final storedTheme = preferences.getString(_themePreferenceKey);
 
   runApp(
@@ -107,8 +103,18 @@ class _StudyPlannerAppState extends State<StudyPlannerApp> {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: colorScheme.primary,
-        contentTextStyle: const TextStyle(color: Colors.white),
+        backgroundColor: const Color(0xFF050505),
+        contentTextStyle: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w800,
+          fontSize: 13,
+        ),
+        actionTextColor: const Color(0xFFFFC34B),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: const BorderSide(color: Color(0xFFFF654F), width: 1.3),
+        ),
       ),
     );
   }
@@ -136,8 +142,18 @@ class _StudyPlannerAppState extends State<StudyPlannerApp> {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: colorScheme.primary,
-        contentTextStyle: const TextStyle(color: Colors.white),
+        backgroundColor: const Color(0xFF050505),
+        contentTextStyle: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w800,
+          fontSize: 13,
+        ),
+        actionTextColor: const Color(0xFFFFC34B),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: const BorderSide(color: Color(0xFFFF654F), width: 1.3),
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -195,9 +211,6 @@ class AuthGate extends StatelessWidget {
     return StreamBuilder<AppAuthUser?>(
       stream: AuthService.instance.authStateChanges(),
       builder: (context, snapshot) {
-        debugPrint('AuthGate connection: ${snapshot.connectionState}');
-        debugPrint('AuthGate user: ${snapshot.data?.email}');
-
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
@@ -211,7 +224,10 @@ class AuthGate extends StatelessWidget {
           );
         }
 
-        return const LoginScreen();
+        return LoginScreen(
+          themeMode: themeMode,
+          onThemeModeChanged: onThemeModeChanged,
+        );
       },
     );
   }

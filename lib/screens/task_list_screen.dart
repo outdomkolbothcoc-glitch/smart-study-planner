@@ -334,14 +334,18 @@ class _TaskListScreenState extends State<TaskListScreen> {
     final surfaceColor = isDark ? const Color(0xFF1E293B) : Colors.white;
     final borderColor = isDark
         ? const Color(0xFF334155)
-        : const Color(0xFFE9D5FF);
+        : const Color(0xFF050505);
     final mutedText = isDark
         ? const Color(0xFF94A3B8)
         : const Color(0xFF6B7280);
     final titleText = theme.colorScheme.onSurface;
+    final strongLine = isDark
+        ? const Color(0xFF334155)
+        : const Color(0xFF050505);
     final displayTasks = _filteredAndSortedTasks();
 
-    return Column(
+    return ListView(
+      padding: EdgeInsets.zero,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -397,32 +401,41 @@ class _TaskListScreenState extends State<TaskListScreen> {
               const SizedBox(height: 8),
               AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
+                height: 40,
                 decoration: BoxDecoration(
                   color: surfaceColor,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: borderColor),
-                  boxShadow: isDark
-                      ? null
-                      : const [
-                          BoxShadow(
-                            color: Color(0x12000000),
-                            blurRadius: 12,
-                            offset: Offset(0, 5),
-                          ),
-                        ],
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: borderColor, width: 1.5),
                 ),
                 child: TextField(
                   controller: _searchController,
-                  style: TextStyle(color: titleText),
+                  textAlignVertical: TextAlignVertical.center,
+                  style: TextStyle(
+                    color: titleText,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                   onChanged: (value) {
                     setState(() {
                       searchQuery = value;
                     });
                   },
                   decoration: InputDecoration(
-                    hintText: 'Search tasks, subjects, notes...',
-                    hintStyle: TextStyle(color: mutedText),
-                    prefixIcon: Icon(Icons.search_rounded, color: mutedText),
+                    hintText: 'Search tasks or subjects',
+                    hintStyle: TextStyle(
+                      color: mutedText,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      color: mutedText,
+                      size: 22,
+                    ),
+                    prefixIconConstraints: const BoxConstraints(
+                      minWidth: 40,
+                      minHeight: 40,
+                    ),
                     suffixIcon: searchQuery.isEmpty
                         ? null
                         : IconButton(
@@ -433,12 +446,17 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                 searchQuery = '';
                               });
                             },
-                            icon: Icon(Icons.close_rounded, color: mutedText),
+                            icon: Icon(
+                              Icons.close_rounded,
+                              color: mutedText,
+                              size: 20,
+                            ),
                           ),
                     border: InputBorder.none,
+                    isDense: true,
                     contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
+                      horizontal: 8,
+                      vertical: 8,
                     ),
                   ),
                 ),
@@ -452,17 +470,8 @@ class _TaskListScreenState extends State<TaskListScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
                         color: surfaceColor,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: borderColor),
-                        boxShadow: isDark
-                            ? null
-                            : const [
-                                BoxShadow(
-                                  color: Color(0x12000000),
-                                  blurRadius: 12,
-                                  offset: Offset(0, 5),
-                                ),
-                              ],
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: borderColor, width: 1.5),
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<TaskSort>(
@@ -494,17 +503,17 @@ class _TaskListScreenState extends State<TaskListScreen> {
                   const SizedBox(width: 10),
                   FilledButton.icon(
                     onPressed: () => _goToAddTaskScreen(context),
-                    icon: const Icon(Icons.add_rounded, size: 20),
+                    icon: const Icon(Icons.add_task_rounded, size: 20),
                     label: const Text(
                       'Add',
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF7C3AED),
+                      backgroundColor: const Color(0xFFFF654F),
                       foregroundColor: Colors.white,
                       minimumSize: const Size(86, 44),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                     ),
                   ),
@@ -513,22 +522,23 @@ class _TaskListScreenState extends State<TaskListScreen> {
             ],
           ),
         ),
-        Expanded(
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            transitionBuilder: (child, animation) {
-              final slideAnimation = Tween<Offset>(
-                begin: const Offset(0.02, 0),
-                end: Offset.zero,
-              ).animate(animation);
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 300),
+          transitionBuilder: (child, animation) {
+            final slideAnimation = Tween<Offset>(
+              begin: const Offset(0.02, 0),
+              end: Offset.zero,
+            ).animate(animation);
 
-              return FadeTransition(
-                opacity: animation,
-                child: SlideTransition(position: slideAnimation, child: child),
-              );
-            },
-            child: displayTasks.isEmpty
-                ? Center(
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(position: slideAnimation, child: child),
+            );
+          },
+          child: displayTasks.isEmpty
+              ? SizedBox(
+                  height: 360,
+                  child: Center(
                     key: const ValueKey('empty_state'),
                     child: AnimatedOpacity(
                       duration: const Duration(milliseconds: 300),
@@ -562,14 +572,15 @@ class _TaskListScreenState extends State<TaskListScreen> {
                         ],
                       ),
                     ),
-                  )
-                : ListView.builder(
-                    key: ValueKey(
-                      '${selectedFilter.name}-${selectedSort.name}-$searchQuery-${displayTasks.length}',
-                    ),
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-                    itemCount: displayTasks.length,
-                    itemBuilder: (context, index) {
+                  ),
+                )
+              : Padding(
+                  key: ValueKey(
+                    '${selectedFilter.name}-${selectedSort.name}-$searchQuery-${displayTasks.length}',
+                  ),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+                  child: Column(
+                    children: List.generate(displayTasks.length, (index) {
                       final task = displayTasks[index];
                       final priorityColor = _priorityColor(task.priority);
                       final isOverdue = _isOverdue(task);
@@ -600,23 +611,23 @@ class _TaskListScreenState extends State<TaskListScreen> {
                             child: Container(
                               decoration: BoxDecoration(
                                 color: cardColor,
-                                borderRadius: BorderRadius.circular(18),
-                                border: isActiveOverdue
-                                    ? Border.all(
-                                        color: const Color(0xFFEF4444),
-                                        width: 1.3,
-                                      )
-                                    : null,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: isActiveOverdue
+                                      ? const Color(0xFFFF654F)
+                                      : strongLine,
+                                  width: isActiveOverdue ? 1.8 : 1.4,
+                                ),
                                 boxShadow: const [
                                   BoxShadow(
-                                    color: Color(0x14000000),
-                                    blurRadius: 12,
-                                    offset: Offset(0, 5),
+                                    color: Color(0xFF050505),
+                                    blurRadius: 0,
+                                    offset: Offset(0, 3),
                                   ),
                                 ],
                               ),
                               child: InkWell(
-                                borderRadius: BorderRadius.circular(18),
+                                borderRadius: BorderRadius.circular(12),
                                 onTap: () => _goToEditTaskScreen(context, task),
                                 child: Padding(
                                   padding: const EdgeInsets.all(8),
@@ -644,11 +655,11 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                             decoration: BoxDecoration(
                                               shape: BoxShape.circle,
                                               color: task.isCompleted
-                                                  ? const Color(0xFF7C3AED)
+                                                  ? const Color(0xFF47B8AC)
                                                   : Colors.transparent,
                                               border: Border.all(
                                                 color: task.isCompleted
-                                                    ? const Color(0xFF7C3AED)
+                                                    ? const Color(0xFF47B8AC)
                                                     : (isDark
                                                           ? const Color(
                                                               0xFF64748B,
@@ -774,10 +785,10 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                                     task.deadline,
                                                   ),
                                                   color: isActiveOverdue
-                                                      ? const Color(0xFFEF4444)
+                                                      ? const Color(0xFFFF654F)
                                                       : isOverdue
                                                       ? const Color(0xFFF59E0B)
-                                                      : const Color(0xFF7C3AED),
+                                                      : titleText,
                                                 ),
                                               ],
                                             ),
@@ -800,9 +811,9 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                                     context,
                                                     task,
                                                   ),
-                                              icon: const Icon(
-                                                Icons.edit_outlined,
-                                                color: Color(0xFF2563EB),
+                                              icon: Icon(
+                                                Icons.edit_note_rounded,
+                                                color: titleText,
                                               ),
                                             ),
                                           ),
@@ -899,7 +910,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                               },
                                               icon: const Icon(
                                                 Icons.delete_outline_rounded,
-                                                color: Color(0xFFEF4444),
+                                                color: Color(0xFFFF654F),
                                               ),
                                             ),
                                           ),
@@ -913,9 +924,9 @@ class _TaskListScreenState extends State<TaskListScreen> {
                           ),
                         ),
                       );
-                    },
+                    }),
                   ),
-          ),
+                ),
         ),
       ],
     );
@@ -945,25 +956,13 @@ class _TopChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: selected
-              ? const Color(0xFF7C3AED)
+              ? const Color(0xFFFF654F)
               : (isDark ? const Color(0xFF1E293B) : Colors.white),
-          borderRadius: BorderRadius.circular(12),
-          border: selected
-              ? null
-              : Border.all(
-                  color: isDark
-                      ? const Color(0xFF334155)
-                      : const Color(0xFFE5E7EB),
-                ),
-          boxShadow: isDark
-              ? null
-              : const [
-                  BoxShadow(
-                    color: Color(0x12000000),
-                    blurRadius: 10,
-                    offset: Offset(0, 4),
-                  ),
-                ],
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isDark ? const Color(0xFF334155) : const Color(0xFF050505),
+            width: 1.2,
+          ),
         ),
         child: AnimatedDefaultTextStyle(
           duration: const Duration(milliseconds: 180),
