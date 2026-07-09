@@ -405,7 +405,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
-                            color: _FocusColors.coral,
+                            color: Color(0xFF7C3AED),
                           ),
                         ),
                         const SizedBox(height: 18),
@@ -455,7 +455,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                                   Navigator.pop(context);
                                 },
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: _FocusColors.coral,
+                                  backgroundColor: const Color(0xFF7C3AED),
                                   foregroundColor: Colors.white,
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 14,
@@ -518,7 +518,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
             ),
             title: const Row(
               children: [
-                Icon(Icons.celebration_rounded, color: _FocusColors.coral),
+                Icon(Icons.celebration_rounded, color: Color(0xFF7C3AED)),
                 SizedBox(width: 10),
                 Text('Session Complete'),
               ],
@@ -529,7 +529,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
             actions: [
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _FocusColors.coral,
+                  backgroundColor: const Color(0xFF7C3AED),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -609,12 +609,19 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final cardColor = isDark ? const Color(0xFF111827) : Colors.white;
-    final secondaryCard = isDark ? const Color(0xFF1E293B) : _FocusColors.soft;
-    final borderColor = isDark ? const Color(0xFF334155) : _FocusColors.ink;
-    final mutedText = isDark ? const Color(0xFF94A3B8) : _FocusColors.muted;
-    final primaryText = theme.colorScheme.onSurface;
+    final secondaryCard = isDark
+        ? const Color(0xFF1E293B)
+        : const Color(0xFFF5F3FF);
+    final borderColor = isDark
+        ? const Color(0xFF334155)
+        : const Color(0xFFE5E7EB);
+    final mutedText = isDark
+        ? const Color(0xFF94A3B8)
+        : const Color(0xFF6B7280);
+    final primaryText = colorScheme.onSurface;
     final progress = selectedFocusSeconds == 0
         ? 0.0
         : totalSeconds / selectedFocusSeconds;
@@ -632,7 +639,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
           end: Offset.zero,
         ).animate(_cardAnimation),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 132),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 108),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -645,42 +652,46 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
+                    horizontal: 18,
+                    vertical: 16,
                   ),
                   decoration: BoxDecoration(
-                    color: _FocusColors.ink,
-                    borderRadius: BorderRadius.circular(12),
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF5B21B6), Color(0xFF7C3AED)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(24),
                     boxShadow: const [
                       BoxShadow(
-                        color: _FocusColors.coral,
-                        blurRadius: 0,
-                        offset: Offset(0, 4),
+                        color: Color(0x22000000),
+                        blurRadius: 18,
+                        offset: Offset(0, 8),
                       ),
                     ],
                   ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: const [
-                      _FocusMark(),
+                      Icon(
+                        Icons.auto_awesome_rounded,
+                        size: 28,
+                        color: Colors.white,
+                      ),
                       SizedBox(height: 8),
                       Text(
-                        'Focus Timer',
+                        'Pomodoro Focus Timer',
+                        textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 21,
-                          fontWeight: FontWeight.w900,
+                          fontSize: 19,
+                          fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      SizedBox(height: 6),
                       Text(
-                        'Pick a session length and protect your next study block.',
-                        style: TextStyle(
-                          color: Color(0xFFDADADA),
-                          fontSize: 13,
-                          height: 1.35,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        'Choose your focus time and start a productive session.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.white70, fontSize: 13),
                       ),
                     ],
                   ),
@@ -688,16 +699,15 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
               ),
               const SizedBox(height: 16),
               Container(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: cardColor,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: borderColor, width: 1.4),
+                  borderRadius: BorderRadius.circular(24),
                   boxShadow: const [
                     BoxShadow(
-                      color: _FocusColors.ink,
-                      blurRadius: 0,
-                      offset: Offset(0, 3),
+                      color: Color(0x14000000),
+                      blurRadius: 18,
+                      offset: Offset(0, 8),
                     ),
                   ],
                 ),
@@ -706,15 +716,15 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        'Session length',
+                        'Select Focus Time',
                         style: TextStyle(
                           color: primaryText,
                           fontSize: 15,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -733,19 +743,27 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                                 duration: const Duration(milliseconds: 220),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 16,
-                                  vertical: 9,
+                                  vertical: 10,
                                 ),
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                      ? _FocusColors.coral
+                                      ? const Color(0xFF7C3AED)
                                       : secondaryCard,
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
                                     color: isSelected
-                                        ? _FocusColors.ink
+                                        ? const Color(0xFF7C3AED)
                                         : borderColor,
-                                    width: 1.3,
                                   ),
+                                  boxShadow: isSelected
+                                      ? const [
+                                          BoxShadow(
+                                            color: Color(0x227C3AED),
+                                            blurRadius: 12,
+                                            offset: Offset(0, 4),
+                                          ),
+                                        ]
+                                      : null,
                                 ),
                                 child: AnimatedDefaultTextStyle(
                                   duration: const Duration(milliseconds: 180),
@@ -763,31 +781,39 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                         }),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     Center(
                       child: GestureDetector(
                         onTap: _openCustomDurationPicker,
                         child: AnimatedScale(
-                          scale: 1,
+                          scale: isCustomDuration ? 1.03 : 1,
                           duration: const Duration(milliseconds: 180),
                           curve: Curves.easeOut,
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 220),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 9,
+                              horizontal: 18,
+                              vertical: 10,
                             ),
                             decoration: BoxDecoration(
                               color: isCustomDuration
-                                  ? _FocusColors.coral
+                                  ? const Color(0xFF7C3AED)
                                   : secondaryCard,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(16),
                               border: Border.all(
                                 color: isCustomDuration
-                                    ? _FocusColors.ink
+                                    ? const Color(0xFF7C3AED)
                                     : borderColor,
-                                width: 1.3,
                               ),
+                              boxShadow: isCustomDuration
+                                  ? const [
+                                      BoxShadow(
+                                        color: Color(0x227C3AED),
+                                        blurRadius: 12,
+                                        offset: Offset(0, 4),
+                                      ),
+                                    ]
+                                  : null,
                             ),
                             child: AnimatedDefaultTextStyle(
                               duration: const Duration(milliseconds: 180),
@@ -799,15 +825,15 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                               ),
                               child: Text(
                                 isCustomDuration
-                                    ? 'Custom: ${_formatDurationLabel(selectedFocusSeconds)}'
-                                    : 'Custom time',
+                                    ? 'Custom • ${_formatDurationLabel(selectedFocusSeconds)}'
+                                    : 'Custom',
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 20),
                     AnimatedBuilder(
                       animation: _pulseAnimation,
                       builder: (context, child) {
@@ -820,8 +846,8 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                         alignment: Alignment.center,
                         children: [
                           SizedBox(
-                            height: 190,
-                            width: 190,
+                            height: 220,
+                            width: 220,
                             child: TweenAnimationBuilder<double>(
                               tween: Tween<double>(
                                 begin: 0,
@@ -837,24 +863,20 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                             ),
                           ),
                           Container(
-                            height: 142,
-                            width: 142,
+                            height: 162,
+                            width: 162,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: isDark
                                   ? const Color(0xFF0F172A)
                                   : Colors.white,
-                              border: Border.all(
-                                color: borderColor,
-                                width: 1.4,
-                              ),
                               boxShadow: [
                                 BoxShadow(
                                   color: isRunning
-                                      ? _FocusColors.coral.withAlpha(50)
+                                      ? const Color(0x227C3AED)
                                       : const Color(0x12000000),
-                                  blurRadius: isRunning ? 18 : 8,
-                                  spreadRadius: isRunning ? 1 : 0,
+                                  blurRadius: isRunning ? 24 : 14,
+                                  spreadRadius: isRunning ? 2 : 0,
                                 ),
                               ],
                             ),
@@ -874,24 +896,24 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                                   },
                                   child: Icon(
                                     isRunning
-                                        ? Icons.hourglass_top_rounded
+                                        ? Icons.local_fire_department_rounded
                                         : Icons.timer_outlined,
                                     key: ValueKey(isRunning),
-                                    size: 24,
-                                    color: _FocusColors.coral,
+                                    size: 28,
+                                    color: const Color(0xFF7C3AED),
                                   ),
                                 ),
-                                const SizedBox(height: 6),
+                                const SizedBox(height: 8),
                                 Text(
                                   formatTime(totalSeconds),
                                   style: TextStyle(
-                                    fontSize: totalSeconds >= 3600 ? 25 : 31,
+                                    fontSize: totalSeconds >= 3600 ? 28 : 34,
                                     fontWeight: FontWeight.bold,
                                     color: primaryText,
                                     letterSpacing: 1,
                                   ),
                                 ),
-                                const SizedBox(height: 3),
+                                const SizedBox(height: 4),
                                 AnimatedSwitcher(
                                   duration: const Duration(milliseconds: 250),
                                   child: Text(
@@ -900,14 +922,14 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                                         : hasCompletedSession
                                         ? 'Session complete'
                                         : selectedFocusSeconds == 0
-                                        ? 'Choose Duration'
+                                        ? 'Choose a focus time'
                                         : '${_formatDurationLabel(selectedFocusSeconds)} session',
                                     key: ValueKey(
                                       '${isRunning}_${isSaving}_${hasCompletedSession}_$selectedFocusSeconds',
                                     ),
                                     style: TextStyle(
                                       color: mutedText,
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -918,15 +940,19 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                         ],
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 18),
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 220),
                       width: double.infinity,
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: secondaryCard,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: borderColor, width: 1.3),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: isDark
+                              ? const Color(0xFF4338CA)
+                              : const Color(0xFFE9D5FF),
+                        ),
                       ),
                       child: Row(
                         children: [
@@ -935,7 +961,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                             duration: const Duration(milliseconds: 300),
                             child: const Icon(
                               Icons.lightbulb_outline_rounded,
-                              color: _FocusColors.yellow,
+                              color: Color(0xFF7C3AED),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -954,7 +980,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                                 style: TextStyle(
                                   color: isDark
                                       ? const Color(0xFFCBD5E1)
-                                      : _FocusColors.muted,
+                                      : const Color(0xFF4B5563),
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -964,7 +990,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                         ],
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 16),
                     Row(
                       children: [
                         Expanded(
@@ -985,13 +1011,13 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                               ),
                               style: ElevatedButton.styleFrom(
                                 elevation: isRunning ? 8 : 2,
-                                backgroundColor: _FocusColors.coral,
+                                backgroundColor: const Color(0xFF7C3AED),
                                 foregroundColor: Colors.white,
                                 padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
+                                  vertical: 16,
                                 ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(18),
                                 ),
                               ),
                             ),
@@ -1019,16 +1045,15 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                               ),
                               label: Text(isRunning ? 'Pause' : 'Reset'),
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: mutedText,
-                                side: BorderSide(
-                                  color: borderColor,
-                                  width: 1.4,
+                                foregroundColor: const Color(0xFF7C3AED),
+                                side: const BorderSide(
+                                  color: Color(0xFF7C3AED),
                                 ),
                                 padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
+                                  vertical: 16,
                                 ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(18),
                                 ),
                               ),
                             ),
@@ -1036,7 +1061,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton.icon(
@@ -1044,16 +1069,20 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                         icon: const Icon(Icons.volume_up_rounded),
                         label: const Text('Test Sound'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: mutedText,
-                          side: BorderSide(color: borderColor),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          foregroundColor: const Color(0xFF7C3AED),
+                          side: BorderSide(
+                            color: isDark
+                                ? const Color(0xFF4338CA)
+                                : const Color(0xFFE9D5FF),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(18),
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton.icon(
@@ -1061,16 +1090,20 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                         icon: const Icon(Icons.vibration_rounded),
                         label: const Text('Test Vibration'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: mutedText,
-                          side: BorderSide(color: borderColor),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          foregroundColor: const Color(0xFF7C3AED),
+                          side: BorderSide(
+                            color: isDark
+                                ? const Color(0xFF4338CA)
+                                : const Color(0xFFE9D5FF),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(18),
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton.icon(
@@ -1078,16 +1111,20 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                         icon: const Icon(Icons.notifications_active_rounded),
                         label: const Text('Test Notification'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: mutedText,
-                          side: BorderSide(color: borderColor),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          foregroundColor: const Color(0xFF7C3AED),
+                          side: BorderSide(
+                            color: isDark
+                                ? const Color(0xFF4338CA)
+                                : const Color(0xFFE9D5FF),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(18),
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
                     SizedBox(
                       width: double.infinity,
                       child: TextButton.icon(
@@ -1096,7 +1133,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen>
                         label: const Text('Reset Timer'),
                         style: TextButton.styleFrom(
                           foregroundColor: mutedText,
-                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
                       ),
                     ),
@@ -1123,14 +1160,14 @@ class _TimerRingPainter extends CustomPainter {
     final radius = (size.width / 2) - strokeWidth;
 
     final backgroundPaint = Paint()
-      ..color = const Color(0xFFFFE8E4)
+      ..color = const Color(0xFFEDE9FE)
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
 
     final glowPaint = Paint()
       ..shader = const LinearGradient(
-        colors: [_FocusColors.yellow, _FocusColors.coral, _FocusColors.ink],
+        colors: [Color(0xFF8B5CF6), Color(0xFF7C3AED), Color(0xFF5B21B6)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ).createShader(Rect.fromCircle(center: center, radius: radius))
@@ -1143,7 +1180,7 @@ class _TimerRingPainter extends CustomPainter {
       ..shader = const SweepGradient(
         startAngle: -math.pi / 2,
         endAngle: math.pi * 3 / 2,
-        colors: [_FocusColors.yellow, _FocusColors.coral, _FocusColors.ink],
+        colors: [Color(0xFF8B5CF6), Color(0xFF7C3AED), Color(0xFF5B21B6)],
       ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
@@ -1176,33 +1213,4 @@ class _TimerRingPainter extends CustomPainter {
   bool shouldRepaint(covariant _TimerRingPainter oldDelegate) {
     return oldDelegate.progress != progress;
   }
-}
-
-class _FocusMark extends StatelessWidget {
-  const _FocusMark();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 38,
-      height: 38,
-      decoration: BoxDecoration(
-        color: _FocusColors.yellow,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: const Icon(
-        Icons.hourglass_bottom_rounded,
-        color: _FocusColors.ink,
-        size: 22,
-      ),
-    );
-  }
-}
-
-class _FocusColors {
-  static const soft = Color(0xFFF1F1F1);
-  static const ink = Color(0xFF050505);
-  static const muted = Color(0xFF777777);
-  static const coral = Color(0xFFFF654F);
-  static const yellow = Color(0xFFFFC34B);
 }

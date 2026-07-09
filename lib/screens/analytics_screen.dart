@@ -20,7 +20,7 @@ class AnalyticsScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final cardColor = isDark ? const Color(0xFF111827) : Colors.white;
-    final mutedText = isDark ? const Color(0xFF94A3B8) : _StatsColors.muted;
+    final mutedText = theme.colorScheme.onSurfaceVariant;
     final primaryText = theme.colorScheme.onSurface;
     final int totalTasks = tasks.length;
     final int completedTasks = tasks.where((task) => task.isCompleted).length;
@@ -119,7 +119,7 @@ class AnalyticsScreen extends StatelessWidget {
         );
       },
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(18, 14, 18, 132),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 130),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -131,43 +131,40 @@ class AnalyticsScreen extends StatelessWidget {
                 return Transform.scale(scale: value, child: child);
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: _StatsColors.ink,
-                  borderRadius: BorderRadius.circular(12),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF5B21B6), Color(0xFF7C3AED)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(24),
                   boxShadow: const [
                     BoxShadow(
-                      color: _StatsColors.coral,
-                      blurRadius: 0,
-                      offset: Offset(0, 4),
+                      color: Color(0x22000000),
+                      blurRadius: 18,
+                      offset: Offset(0, 8),
                     ),
                   ],
                 ),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: const [
-                    _StatsMark(),
+                    Icon(Icons.insights_rounded, size: 28, color: Colors.white),
                     SizedBox(height: 8),
                     Text(
-                      'Study Stats',
+                      'Study Analytics',
+                      textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    SizedBox(height: 6),
                     Text(
-                      'Track task progress, focus time, and study momentum.',
-                      style: TextStyle(
-                        color: Color(0xFFDADADA),
-                        fontSize: 13,
-                        height: 1.35,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      'Track your productivity, completed tasks, and focus time in one place.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
                     ),
                   ],
                 ),
@@ -182,7 +179,7 @@ class AnalyticsScreen extends StatelessWidget {
               padding: EdgeInsets.zero,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              childAspectRatio: 2.2,
+              childAspectRatio: 1.72,
               children: [
                 _AnimatedEntry(
                   delay: 0,
@@ -190,7 +187,7 @@ class AnalyticsScreen extends StatelessWidget {
                     title: 'Total Tasks',
                     value: '$totalTasks',
                     icon: Icons.list_alt_rounded,
-                    color: _StatsColors.blue,
+                    color: const Color(0xFF2563EB),
                   ),
                 ),
                 _AnimatedEntry(
@@ -199,7 +196,7 @@ class AnalyticsScreen extends StatelessWidget {
                     title: 'Completed',
                     value: '$completedTasks',
                     icon: Icons.check_circle_rounded,
-                    color: _StatsColors.teal,
+                    color: const Color(0xFF10B981),
                   ),
                 ),
                 _AnimatedEntry(
@@ -208,7 +205,7 @@ class AnalyticsScreen extends StatelessWidget {
                     title: 'Pending',
                     value: '$pendingTasks',
                     icon: Icons.pending_actions_rounded,
-                    color: _StatsColors.yellow,
+                    color: const Color(0xFFF59E0B),
                   ),
                 ),
                 _AnimatedEntry(
@@ -217,7 +214,7 @@ class AnalyticsScreen extends StatelessWidget {
                     title: 'Focus Time',
                     value: focusDisplay,
                     icon: Icons.timer_rounded,
-                    color: _StatsColors.coral,
+                    color: const Color(0xFF7C3AED),
                   ),
                 ),
                 _AnimatedEntry(
@@ -226,7 +223,7 @@ class AnalyticsScreen extends StatelessWidget {
                     title: 'Productivity',
                     value: '${productivityPercent.toStringAsFixed(0)}%',
                     icon: Icons.trending_up_rounded,
-                    color: _StatsColors.teal,
+                    color: const Color(0xFF22C55E),
                   ),
                 ),
                 _AnimatedEntry(
@@ -235,7 +232,7 @@ class AnalyticsScreen extends StatelessWidget {
                     title: 'Today',
                     value: '$todayTasks',
                     icon: Icons.today_rounded,
-                    color: _StatsColors.blue,
+                    color: const Color(0xFF06B6D4),
                   ),
                 ),
                 _AnimatedEntry(
@@ -244,7 +241,7 @@ class AnalyticsScreen extends StatelessWidget {
                     title: 'Streak',
                     value: '$streakDays days',
                     icon: Icons.local_fire_department_rounded,
-                    color: _StatsColors.coral,
+                    color: const Color(0xFFF97316),
                   ),
                 ),
                 _AnimatedEntry(
@@ -253,7 +250,7 @@ class AnalyticsScreen extends StatelessWidget {
                     title: 'Best Subject',
                     value: bestSubject,
                     icon: Icons.menu_book_rounded,
-                    color: _StatsColors.yellow,
+                    color: const Color(0xFF8B5CF6),
                   ),
                 ),
               ],
@@ -264,19 +261,15 @@ class AnalyticsScreen extends StatelessWidget {
             _AnimatedEntry(
               delay: 8,
               child: Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: cardColor,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : _StatsColors.ink,
-                    width: 1.4,
-                  ),
+                  borderRadius: BorderRadius.circular(22),
                   boxShadow: const [
                     BoxShadow(
-                      color: _StatsColors.ink,
-                      blurRadius: 0,
-                      offset: Offset(0, 3),
+                      color: Color(0x14000000),
+                      blurRadius: 18,
+                      offset: Offset(0, 8),
                     ),
                   ],
                 ),
@@ -304,9 +297,9 @@ class AnalyticsScreen extends StatelessWidget {
                         minHeight: 10,
                         backgroundColor: isDark
                             ? const Color(0xFF334155)
-                            : _StatsColors.soft,
+                            : const Color(0xFFE5E7EB),
                         valueColor: const AlwaysStoppedAnimation<Color>(
-                          _StatsColors.teal,
+                          Color(0xFF10B981),
                         ),
                       ),
                     ),
@@ -328,19 +321,15 @@ class AnalyticsScreen extends StatelessWidget {
             _AnimatedEntry(
               delay: 9,
               child: Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: cardColor,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : _StatsColors.ink,
-                    width: 1.4,
-                  ),
+                  borderRadius: BorderRadius.circular(22),
                   boxShadow: const [
                     BoxShadow(
-                      color: _StatsColors.ink,
-                      blurRadius: 0,
-                      offset: Offset(0, 3),
+                      color: Color(0x14000000),
+                      blurRadius: 18,
+                      offset: Offset(0, 8),
                     ),
                   ],
                 ),
@@ -385,7 +374,7 @@ class AnalyticsScreen extends StatelessWidget {
                                     return FlLine(
                                       color: isDark
                                           ? const Color(0xFF334155)
-                                          : _StatsColors.soft,
+                                          : const Color(0xFFE5E7EB),
                                       strokeWidth: 1,
                                     );
                                   },
@@ -438,7 +427,7 @@ class AnalyticsScreen extends StatelessWidget {
                                             .toDouble(),
                                         width: 16,
                                         borderRadius: BorderRadius.circular(6),
-                                        color: _StatsColors.coral,
+                                        color: const Color(0xFF7C3AED),
                                         backDrawRodData:
                                             BackgroundBarChartRodData(
                                               show: true,
@@ -446,7 +435,7 @@ class AnalyticsScreen extends StatelessWidget {
                                                   .toDouble(),
                                               color: isDark
                                                   ? const Color(0xFF1E293B)
-                                                  : const Color(0xFFFFE8E4),
+                                                  : const Color(0xFFF3E8FF),
                                             ),
                                       ),
                                     ],
@@ -481,19 +470,15 @@ class AnalyticsScreen extends StatelessWidget {
             _AnimatedEntry(
               delay: 10,
               child: Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: cardColor,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : _StatsColors.ink,
-                    width: 1.4,
-                  ),
+                  borderRadius: BorderRadius.circular(22),
                   boxShadow: const [
                     BoxShadow(
-                      color: _StatsColors.ink,
-                      blurRadius: 0,
-                      offset: Offset(0, 3),
+                      color: Color(0x14000000),
+                      blurRadius: 18,
+                      offset: Offset(0, 8),
                     ),
                   ],
                 ),
@@ -543,7 +528,7 @@ class AnalyticsScreen extends StatelessWidget {
                                             ? ''
                                             : '$completedTasks',
                                         radius: 72,
-                                        color: _StatsColors.teal,
+                                        color: const Color(0xFF10B981),
                                         titleStyle: const TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.bold,
@@ -556,7 +541,7 @@ class AnalyticsScreen extends StatelessWidget {
                                             ? ''
                                             : '$pendingTasks',
                                         radius: 72,
-                                        color: _StatsColors.yellow,
+                                        color: const Color(0xFFF59E0B),
                                         titleStyle: const TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.bold,
@@ -574,14 +559,11 @@ class AnalyticsScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: const [
                         _LegendItem(
-                          color: _StatsColors.teal,
+                          color: Color(0xFF10B981),
                           label: 'Completed',
                         ),
                         SizedBox(width: 20),
-                        _LegendItem(
-                          color: _StatsColors.yellow,
-                          label: 'Pending',
-                        ),
+                        _LegendItem(color: Color(0xFFF59E0B), label: 'Pending'),
                       ],
                     ),
                   ],
@@ -594,19 +576,15 @@ class AnalyticsScreen extends StatelessWidget {
             _AnimatedEntry(
               delay: 11,
               child: Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: cardColor,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : _StatsColors.ink,
-                    width: 1.4,
-                  ),
+                  borderRadius: BorderRadius.circular(22),
                   boxShadow: const [
                     BoxShadow(
-                      color: _StatsColors.ink,
-                      blurRadius: 0,
-                      offset: Offset(0, 3),
+                      color: Color(0x14000000),
+                      blurRadius: 18,
+                      offset: Offset(0, 8),
                     ),
                   ],
                 ),
@@ -624,7 +602,7 @@ class AnalyticsScreen extends StatelessWidget {
                     const SizedBox(height: 14),
                     _SummaryTile(
                       icon: Icons.task_alt_rounded,
-                      iconColor: _StatsColors.teal,
+                      iconColor: const Color(0xFF10B981),
                       title: 'Completed Tasks',
                       subtitle: totalTasks == 0
                           ? 'No tasks yet. Add your first task to start tracking progress.'
@@ -633,7 +611,7 @@ class AnalyticsScreen extends StatelessWidget {
                     const SizedBox(height: 10),
                     _SummaryTile(
                       icon: Icons.schedule_rounded,
-                      iconColor: _StatsColors.coral,
+                      iconColor: const Color(0xFF7C3AED),
                       title: 'Focus Time',
                       subtitle: totalFocusMinutes == 0
                           ? 'No focus session completed yet.'
@@ -642,7 +620,7 @@ class AnalyticsScreen extends StatelessWidget {
                     const SizedBox(height: 10),
                     _SummaryTile(
                       icon: Icons.flag_rounded,
-                      iconColor: _StatsColors.yellow,
+                      iconColor: const Color(0xFFF59E0B),
                       title: 'Pending Work',
                       subtitle: pendingTasks == 0
                           ? 'Great job! No pending tasks right now.'
@@ -651,7 +629,7 @@ class AnalyticsScreen extends StatelessWidget {
                     const SizedBox(height: 10),
                     _SummaryTile(
                       icon: Icons.local_fire_department_rounded,
-                      iconColor: _StatsColors.coral,
+                      iconColor: const Color(0xFFF97316),
                       title: 'Study Streak',
                       subtitle: streakDays == 0
                           ? 'Complete tasks today to start your streak.'
@@ -660,7 +638,7 @@ class AnalyticsScreen extends StatelessWidget {
                     const SizedBox(height: 10),
                     _SummaryTile(
                       icon: Icons.auto_stories_rounded,
-                      iconColor: _StatsColors.blue,
+                      iconColor: const Color(0xFF8B5CF6),
                       title: 'Best Subject',
                       subtitle: bestSubject == 'N/A'
                           ? 'Complete tasks to discover your strongest subject.'
@@ -669,7 +647,7 @@ class AnalyticsScreen extends StatelessWidget {
                     const SizedBox(height: 10),
                     _SummaryTile(
                       icon: Icons.warning_amber_rounded,
-                      iconColor: _StatsColors.coral,
+                      iconColor: const Color(0xFFEF4444),
                       title: 'Overdue Tasks',
                       subtitle: overdueTasks == 0
                           ? 'Nice work. You have no overdue tasks right now.'
@@ -774,16 +752,12 @@ class _CompactStatCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF111827) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? const Color(0xFF334155) : _StatsColors.ink,
-          width: 1.3,
-        ),
+        borderRadius: BorderRadius.circular(22),
         boxShadow: const [
           BoxShadow(
-            color: _StatsColors.ink,
-            blurRadius: 0,
-            offset: Offset(0, 3),
+            color: Color(0x14000000),
+            blurRadius: 18,
+            offset: Offset(0, 8),
           ),
         ],
       ),
@@ -795,11 +769,7 @@ class _CompactStatCard extends StatelessWidget {
             width: 48,
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: isDark ? const Color(0xFF334155) : _StatsColors.ink,
-                width: 1.1,
-              ),
+              borderRadius: BorderRadius.circular(18),
             ),
             child: Icon(icon, color: color, size: 26),
           ),
@@ -893,12 +863,8 @@ class _SummaryTile extends StatelessWidget {
       duration: const Duration(milliseconds: 220),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : _StatsColors.soft,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: isDark ? const Color(0xFF334155) : _StatsColors.ink,
-          width: 1.1,
-        ),
+        color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -909,7 +875,7 @@ class _SummaryTile extends StatelessWidget {
             width: 42,
             decoration: BoxDecoration(
               color: iconColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(icon, color: iconColor),
           ),
@@ -940,35 +906,4 @@ class _SummaryTile extends StatelessWidget {
       ),
     );
   }
-}
-
-class _StatsMark extends StatelessWidget {
-  const _StatsMark();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 38,
-      height: 38,
-      decoration: BoxDecoration(
-        color: _StatsColors.yellow,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: const Icon(
-        Icons.insights_rounded,
-        color: _StatsColors.ink,
-        size: 22,
-      ),
-    );
-  }
-}
-
-class _StatsColors {
-  static const soft = Color(0xFFF1F1F1);
-  static const ink = Color(0xFF050505);
-  static const muted = Color(0xFF777777);
-  static const coral = Color(0xFFFF654F);
-  static const yellow = Color(0xFFFFC34B);
-  static const teal = Color(0xFF47B8AC);
-  static const blue = Color(0xFF4B7FEE);
 }
